@@ -1,7 +1,8 @@
-import { Beaker, LineChart, Scale } from 'lucide-react';
+import { Beaker, FolderKanban, LineChart, Scale } from 'lucide-react';
 import type { LabToolDefinition } from '../types/tool';
 import { CalibrationCurveTool } from './calibration-curve';
 import { DilutionCalculatorTool } from './dilution-calculator';
+import { MultiBatchMergeTool } from './merge';
 import { UnitsConverterTool } from './units';
 
 /**
@@ -11,6 +12,16 @@ import { UnitsConverterTool } from './units';
  * 2. 在下方 LAB_TOOLS 陣列新增一筆設定即可自動出現在首頁與導覽列
  */
 export const LAB_TOOLS: LabToolDefinition[] = [
+  {
+    id: 'merge',
+    name: '多批次結果彙整',
+    englishSubtitle: 'Multi-Batch Result Merger',
+    category: '數據彙整',
+    description:
+      '一次匯入多個批次檢測檔，自動相容不同表頭與農藥大小寫，依樣品編號彙整總表並篩出超過容許量清單（支援雙工作表 Excel 匯出）。',
+    icon: FolderKanban,
+    component: MultiBatchMergeTool,
+  },
   {
     id: 'calibration-curve',
     name: 'ICP-MS 檢量線計算機',
