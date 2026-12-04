@@ -203,100 +203,17 @@ textarea {
   margin-bottom: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 60%, #ecfeff 100%);
-  border: 1px solid #bae6fd;
-  border-radius: var(--radius-lg);
-  padding: 1.4rem 1.5rem;
-  box-shadow: var(--shadow-sm);
-}
-
-.hero-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .hero h2 {
   margin: 0;
-  font-size: 1.55rem;
+  font-size: 1.5rem;
 }
 
 .hero p {
-  margin: 0.25rem 0 0;
+  margin: 0;
   color: var(--text-secondary);
-}
-
-.hero-stats {
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
-.hero-stat-pill {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #bae6fd;
-  border-radius: 999px;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #0369a1;
-}
-
-.workflow-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 0.65rem;
-}
-
-.workflow-step {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 0.55rem 0.75rem;
-  font-size: 0.84rem;
-}
-
-.workflow-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.78rem;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.filter-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.filter-pill {
-  padding: 0.32rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.filter-pill.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
 }
 
 .search-bar {

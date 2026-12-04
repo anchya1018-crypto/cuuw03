@@ -294,49 +294,6 @@ export function DioxinTeqTool() {
         </div>
       </div>
 
-      {/* 各樣品 TEQ 三基準視覺化長條圖 */}
-      {summaries.length > 0 && (
-        <div className="card" style={{ marginBottom: '1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1rem' }}>
-              各樣品總 TEQ 視覺比較（pg-TEQ/g）
-            </h3>
-            <div style={{ display: 'flex', gap: '0.75rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-              <span>■ <span style={{ color: '#38bdf8', fontWeight: 600 }}>Lower-bound</span></span>
-              <span>■ <span style={{ color: '#0284c7', fontWeight: 600 }}>Middle-bound</span></span>
-              <span>■ <span style={{ color: '#1e3a8a', fontWeight: 600 }}>Upper-bound</span></span>
-            </div>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            {(() => {
-              const maxTeq = Math.max(
-                0.0001,
-                ...summaries.map((s) => s.teqUpper)
-              );
-              return summaries.map((s) => (
-                <div key={s.sample} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 110px', gap: '0.65rem', alignItems: 'center', fontSize: '0.85rem' }}>
-                  <div style={{ fontWeight: 700 }}>{s.sample}</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                    <div style={{ height: '7px', background: 'var(--bg-subtle)', borderRadius: '999px', overflow: 'hidden' }}>
-                      <div style={{ width: `${(s.teqLower / maxTeq) * 100}%`, height: '100%', background: '#38bdf8' }} />
-                    </div>
-                    <div style={{ height: '7px', background: 'var(--bg-subtle)', borderRadius: '999px', overflow: 'hidden' }}>
-                      <div style={{ width: `${(s.teqMiddle / maxTeq) * 100}%`, height: '100%', background: '#0284c7' }} />
-                    </div>
-                    <div style={{ height: '7px', background: 'var(--bg-subtle)', borderRadius: '999px', overflow: 'hidden' }}>
-                      <div style={{ width: `${(s.teqUpper / maxTeq) * 100}%`, height: '100%', background: '#1e3a8a' }} />
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right', fontWeight: 700, color: 'var(--primary)' }}>
-                    {formatTeq(s.teqMiddle)} pg/g
-                  </div>
-                </div>
-              ));
-            })()}
-          </div>
-        </div>
-      )}
-
       <div className="card">
         {/* 輸入與設定列 */}
         <div
