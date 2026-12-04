@@ -266,6 +266,118 @@ export function MultiBatchMergeTool() {
         </div>
       </div>
 
+      {/* 視覺化分布圖 */}
+      {mergedRows.length > 0 && (
+        <div
+          className="card"
+          style={{
+            marginBottom: '1rem',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: '1rem',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: '0.9rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+              檢測結果比例分布
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                height: '18px',
+                borderRadius: '999px',
+                overflow: 'hidden',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--border-color)',
+              }}
+            >
+              {summary.okCount > 0 && (
+                <div
+                  title={`合格: ${summary.okCount}`}
+                  style={{
+                    width: `${(summary.okCount / summary.totalRows) * 100}%`,
+                    background: 'var(--success)',
+                  }}
+                />
+              )}
+              {summary.loqCount > 0 && (
+                <div
+                  title={`<LOQ: ${summary.loqCount}`}
+                  style={{
+                    width: `${(summary.loqCount / summary.totalRows) * 100}%`,
+                    background: '#94a3b8',
+                  }}
+                />
+              )}
+              {summary.exceedCount > 0 && (
+                <div
+                  title={`超過容許量: ${summary.exceedCount}`}
+                  style={{
+                    width: `${(summary.exceedCount / summary.totalRows) * 100}%`,
+                    background: 'var(--error)',
+                  }}
+                />
+              )}
+              {summary.errorCount > 0 && (
+                <div
+                  title={`待確認: ${summary.errorCount}`}
+                  style={{
+                    width: `${(summary.errorCount / summary.totalRows) * 100}%`,
+                    background: 'var(--warn)',
+                  }}
+                />
+              )}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+              <span>● <span style={{ color: 'var(--success)', fontWeight: 600 }}>合格 {summary.okCount}</span></span>
+              <span>● <span style={{ color: '#64748b', fontWeight: 600 }}>&lt;LOQ {summary.loqCount}</span></span>
+              <span>● <span style={{ color: 'var(--error)', fontWeight: 600 }}>超標 {summary.exceedCount}</span></span>
+              {summary.errorCount > 0 && (
+                <span>● <span style={{ color: 'var(--warn)', fontWeight: 600 }}>異常 {summary.errorCount}</span></span>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <div style={{ fontSize: '0.9rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+              各農藥超標次數統計
+            </div>
+            {exceedRows.length === 0 ? (
+              <div style={{ fontSize: '0.85rem', color: 'var(--success)' }}>
+                所有農藥皆未超過容許量
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                {uniqueAnalytes
+                  .map((a) => ({
+                    analyte: a,
+                    count: exceedRows.filter((r) => r.analyte === a).length,
+                  }))
+                  .filter((x) => x.count > 0)
+                  .sort((a, b) => b.count - a.count)
+                  .map((item) => (
+                    <div key={item.analyte} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem' }}>
+                      <span style={{ width: '92px', fontWeight: 600 }}>{item.analyte}</span>
+                      <div style={{ flex: 1, height: '10px', background: 'var(--bg-subtle)', borderRadius: '999px', overflow: 'hidden' }}>
+                        <div
+                          style={{
+                            width: `${(item.count / Math.max(1, exceedRows.length)) * 100}%`,
+                            height: '100%',
+                            background: 'var(--error)',
+                          }}
+                        />
+                      </div>
+                      <span style={{ width: '36px', textAlign: 'right', fontWeight: 700, color: 'var(--error)' }}>
+                        {item.count} 筆
+                      </span>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="card">
         {/* 上傳與輸入列 */}
         <div
