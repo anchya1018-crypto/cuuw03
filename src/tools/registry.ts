@@ -1,8 +1,10 @@
-import { Beaker, FolderKanban, LineChart, Scale } from 'lucide-react';
+import { Activity, BarChart3, Beaker, FolderKanban, LineChart, Scale } from 'lucide-react';
 import type { LabToolDefinition } from '../types/tool';
 import { CalibrationCurveTool } from './calibration-curve';
 import { DilutionCalculatorTool } from './dilution-calculator';
 import { MultiBatchMergeTool } from './merge';
+import { QcChartTool } from './qc-chart';
+import { DioxinTeqTool } from './teq';
 import { UnitsConverterTool } from './units';
 
 /**
@@ -12,6 +14,26 @@ import { UnitsConverterTool } from './units';
  * 2. 在下方 LAB_TOOLS 陣列新增一筆設定即可自動出現在首頁與導覽列
  */
 export const LAB_TOOLS: LabToolDefinition[] = [
+  {
+    id: 'qc-chart',
+    name: 'QC 管制圖',
+    englishSubtitle: 'QC Control Chart (Levey-Jennings)',
+    category: '品管追蹤',
+    description:
+      '匯入 LCS 回收率長期紀錄，自動計算平均值、±2 SD / ±3 SD 管制界線，繪製管制圖並偵測失控與連續 7 點同側偏移。',
+    icon: BarChart3,
+    component: QcChartTool,
+  },
+  {
+    id: 'teq',
+    name: '戴奧辛 TEQ 計算機',
+    englishSubtitle: 'Dioxin TEQ Calculator (WHO2005-TEF)',
+    category: '毒性當量換算',
+    description:
+      '匯入 17 種戴奧辛同源物濃度，同步計算 Lower / Middle / Upper-bound 總毒性當量 (TEQ) 並檢查 ¹³C 內標回收率 QC。',
+    icon: Activity,
+    component: DioxinTeqTool,
+  },
   {
     id: 'merge',
     name: '多批次結果彙整',
