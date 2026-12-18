@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { useAuth } from './auth/AuthContext';
 import { AdminUsersPage } from './components/AdminUsersPage';
+import { Lab3DViewer } from './components/Lab3DViewer';
 import { Layout } from './components/Layout';
 import { LoginPage } from './components/LoginPage';
 import { findToolById, LAB_TOOLS } from './tools/registry';
@@ -102,21 +103,35 @@ export function App() {
         <ActiveComponent />
       ) : (
         <section>
-          <div className="hero">
-            <h2>實驗室常用工具總覽</h2>
-            <p>
-              歡迎回來，{user.displayName}！所有數據與 Excel / CSV 檔案皆只在您自己的瀏覽器中計算，絕不上傳伺服器。
-            </p>
-            <div className="search-bar">
-              <Search size={17} color="var(--text-muted)" />
-              <input
-                type="search"
-                aria-label="搜尋工具"
-                placeholder="搜尋工具名稱或關鍵字（例如：稀釋、ICP-MS）…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
+          <div
+            className="hero"
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1.25rem',
+            }}
+          >
+            <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <h2>實驗室常用工具總覽</h2>
+              <p>
+                歡迎回來，{user.displayName}！所有數據與 Excel / CSV 檔案皆只在您自己的瀏覽器中計算，絕不上傳伺服器。
+              </p>
+              <div className="search-bar">
+                <Search size={17} color="var(--text-muted)" />
+                <input
+                  type="search"
+                  aria-label="搜尋工具"
+                  placeholder="搜尋工具名稱或關鍵字（例如：稀釋、ICP-MS）…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
             </div>
+
+            <Lab3DViewer />
           </div>
 
           {filteredTools.length === 0 ? (
