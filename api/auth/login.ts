@@ -56,6 +56,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const token = signSessionToken(user.id);
     setSessionCookie(res, token);
 
+    await sql`UPDATE users SET reset_requested = FALSE WHERE id = ${user.id}`;
+
     return res.status(200).json({ user });
   } catch (err) {
     console.error('Login error:', err);

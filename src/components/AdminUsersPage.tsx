@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Ban, CheckCircle2, RefreshCw, Shield } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, KeyRound, RefreshCw, Shield } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 
 interface MemberRow {
@@ -8,6 +8,7 @@ interface MemberRow {
   displayName: string;
   role: string;
   status: 'pending' | 'approved' | 'disabled';
+  resetRequested?: boolean;
   createdAt: string;
 }
 
@@ -20,7 +21,10 @@ export function AdminUsersPage({ onBack }: AdminUsersPageProps) {
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [resetTargetId, setResetTargetId] = useState<number | null>(null);
+  const [newPasswordInput, setNewPasswordInput] = useState('');
 
   const loadMembers = useCallback(async () => {
     setLoading(true);
@@ -50,6 +54,7 @@ export function AdminUsersPage({ onBack }: AdminUsersPageProps) {
   ) => {
     setUpdatingId(userId);
     setError(null);
+    setSuccessMsg(null);
     try {
       const res = await fetch('/api/admin/users', {
         method: 'PATCH',
@@ -67,6 +72,39 @@ export function AdminUsersPage({ onBack }: AdminUsersPageProps) {
       );
     } catch {
       setError('更新失敗，請稍後再試');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleResetPassword = async (userId: number) => {
+    if (newPasswordInput.length < 6) {
+      setError('新密碼長度至少需要 6 個字元');
+      return;
+    }
+    setUpdatingId(userId);
+    setError(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ userId, newPassword: newPasswordInput }),
+      });
+      const data = (await res.json()) as { user?: MemberRow; error?: string };
+      if (!res.ok || !data.user) {
+        setError(data.error ?? '重設密碼失敗');
+        return;
+      }
+      setMembers((prev) =>
+        prev.map((m) => (m.id === userId ? data.user! : m))
+      );
+      setSuccessMsg(`已成功重設 ${data.user.displayName} 的密碼！`);
+      setResetTargetId(null);
+      setNewPasswordInput('');
+    } catch {
+      setError('重設密碼失敗，請稍後再試');
     } finally {
       setUpdatingId(null);
     }
@@ -94,7 +132,7 @@ export function AdminUsersPage({ onBack }: AdminUsersPageProps) {
             會員帳號管理
           </h2>
           <p className="tool-subtitle">
-            查看所有實驗室註冊名單，核准新申請帳號或停用離職／無權限帳號。
+            查看所有實驗室註冊名單，核准新申請、停用帳號或協助重設忘記密碼的成員帳號。
           </p>
         </div>
 
@@ -150,6 +188,12 @@ export function AdminUsersPage({ onBack }: AdminUsersPageProps) {
           </div>
         )}
 
+        {successMsg && (
+          <div className="alert alert-success" style={{ marginBottom: '0.9rem' }}>
+            {successMsg}
+          </div>
+        )}
+
         {loading ? (
           <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
             載入會員名單中…
@@ -170,6 +214,7 @@ export function AdminUsersPage({ onBack }: AdminUsersPageProps) {
               <tbody>
                 {members.map((m) => {
                   const isSelf = currentUser?.id === m.id;
+                  const isResettingThis = resetTargetId === m.id;
                   return (
                     <tr key={m.id}>
                       <td style={{ fontWeight: 600 }}>
@@ -189,27 +234,34 @@ export function AdminUsersPage({ onBack }: AdminUsersPageProps) {
                         </span>
                       </td>
                       <td>
-                        <span
-                          className={`status-pill ${
-                            m.status === 'approved'
-                              ? 'status-ok'
+                        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                          <span
+                            className={`status-pill ${
+                              m.status === 'approved'
+                                ? 'status-ok'
+                                : m.status === 'pending'
+                                  ? 'status-warn'
+                                  : 'status-err'
+                            }`}
+                          >
+                            {m.status === 'approved'
+                              ? '已核准'
                               : m.status === 'pending'
-                                ? 'status-warn'
-                                : 'status-err'
-                          }`}
-                        >
-                          {m.status === 'approved'
-                            ? '已核准'
-                            : m.status === 'pending'
-                              ? '待審核'
-                              : '已停用'}
-                        </span>
+                                ? '待審核'
+                                : '已停用'}
+                          </span>
+                          {m.resetRequested && (
+                            <span className="status-pill status-warn">
+                              申請重設密碼
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                         {new Date(m.createdAt).toLocaleString('zh-TW')}
                       </td>
                       <td>
-                        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
                           {m.status !== 'approved' && (
                             <button
                               type="button"
@@ -234,10 +286,47 @@ export function AdminUsersPage({ onBack }: AdminUsersPageProps) {
                               停用
                             </button>
                           )}
-                          {isSelf && (
-                            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                              目前登入中
-                            </span>
+                          {!isResettingThis ? (
+                            <button
+                              type="button"
+                              className="btn"
+                              onClick={() => {
+                                setResetTargetId(m.id);
+                                setNewPasswordInput('');
+                                setError(null);
+                              }}
+                              style={{ minHeight: '32px', padding: '0.25rem 0.65rem', fontSize: '0.85rem' }}
+                            >
+                              <KeyRound size={14} />
+                              重設密碼
+                            </button>
+                          ) : (
+                            <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                              <input
+                                type="password"
+                                placeholder="輸入新密碼 (≥6碼)"
+                                value={newPasswordInput}
+                                onChange={(e) => setNewPasswordInput(e.target.value)}
+                                style={{ width: '140px', padding: '0.25rem 0.45rem', fontSize: '0.85rem' }}
+                              />
+                              <button
+                                type="button"
+                                className="btn btn-primary"
+                                disabled={updatingId === m.id}
+                                onClick={() => handleResetPassword(m.id)}
+                                style={{ minHeight: '30px', padding: '0.2rem 0.55rem', fontSize: '0.82rem' }}
+                              >
+                                確定
+                              </button>
+                              <button
+                                type="button"
+                                className="btn"
+                                onClick={() => setResetTargetId(null)}
+                                style={{ minHeight: '30px', padding: '0.2rem 0.55rem', fontSize: '0.82rem' }}
+                              >
+                                取消
+                              </button>
+                            </div>
                           )}
                         </div>
                       </td>

@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { FlaskConical, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { FlaskConical, KeyRound, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { useAuth, type AuthUser } from '../auth/AuthContext';
 
 export function LoginPage() {
   const { setUser } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
@@ -32,7 +32,7 @@ export function LoginPage() {
           return;
         }
         setUser(data.user);
-      } else {
+      } else if (mode === 'register') {
         const res = await fetch('/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -59,6 +59,22 @@ export function LoginPage() {
           setPassword('');
           setMode('login');
         }
+      } else {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = (await res.json()) as { message?: string; error?: string };
+        if (!res.ok) {
+          setError(data.error ?? '送出申請失敗');
+          return;
+        }
+        setSuccessMsg(
+          data.message ??
+            '已記錄您的重設密碼申請，請通知實驗室管理員為您重設密碼。'
+        );
+        setMode('login');
       }
     } catch {
       setError('無法連線至驗證伺服器，請確認網路或稍後再試');
@@ -136,6 +152,21 @@ export function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          {mode === 'forgot' && (
+            <div
+              style={{
+                fontSize: '0.86rem',
+                color: 'var(--text-secondary)',
+                background: 'var(--bg-subtle)',
+                padding: '0.65rem 0.8rem',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--border-color)',
+              }}
+            >
+              請輸入您註冊時使用的 Email，送出後管理員會在「會員管理」看到提醒並協助為您重設密碼。
+            </div>
+          )}
+
           <div className="field">
             <label htmlFor="auth-email">Email 信箱</label>
             <input
@@ -163,19 +194,44 @@ export function LoginPage() {
             </div>
           )}
 
-          <div className="field">
-            <label htmlFor="auth-password">密碼（至少 6 碼）</label>
-            <input
-              id="auth-password"
-              type="password"
-              required
-              minLength={6}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              placeholder="請輸入密碼"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
+          {mode !== 'forgot' && (
+            <div className="field">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label htmlFor="auth-password">密碼（至少 6 碼）</label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('forgot');
+                      setError(null);
+                      setSuccessMsg(null);
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: 0,
+                      color: 'var(--primary)',
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                    }}
+                  >
+                    忘記密碼？
+                  </button>
+                )}
+              </div>
+              <input
+                id="auth-password"
+                type="password"
+                required
+                minLength={6}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                placeholder="請輸入密碼"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+          )}
 
           <button
             type="submit"
@@ -183,12 +239,28 @@ export function LoginPage() {
             disabled={submitting}
             style={{ marginTop: '0.25rem', width: '100%' }}
           >
+            {mode === 'forgot' && <KeyRound size={16} />}
             {submitting
               ? '處理中…'
               : mode === 'login'
                 ? '登入工具箱'
-                : '送出註冊申請'}
+                : mode === 'register'
+                  ? '送出註冊申請'
+                  : '送出重設密碼申請'}
           </button>
+
+          {mode === 'forgot' && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setMode('login');
+                setError(null);
+              }}
+            >
+              返回登入
+            </button>
+          )}
         </form>
 
         <div

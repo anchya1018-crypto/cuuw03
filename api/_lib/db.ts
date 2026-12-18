@@ -21,8 +21,13 @@ export async function ensureUsersTable() {
         password_hash TEXT NOT NULL,
         role TEXT NOT NULL DEFAULT 'member',
         status TEXT NOT NULL DEFAULT 'pending',
+        reset_requested BOOLEAN NOT NULL DEFAULT FALSE,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
+    `;
+    await sql`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS reset_requested BOOLEAN NOT NULL DEFAULT FALSE
     `;
     tableInitialized = true;
   }
