@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { FlaskConical, Home, LogOut, Shield, ShieldCheck } from 'lucide-react';
+import { Home, LogOut, Shield, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import type { LabToolDefinition } from '../types/tool';
 import { LabAssistant } from './LabAssistant';
+import { Mini3DViewer } from './Mini3DViewer';
 
 interface LayoutProps {
   tools: LabToolDefinition[];
@@ -38,8 +39,18 @@ export function Layout({
               if (e.key === 'Enter' || e.key === ' ') onNavigateHome();
             }}
           >
-            <div className="brand-icon">
-              <FlaskConical size={22} />
+            <div
+              className="brand-icon"
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '14px',
+                background: 'linear-gradient(135deg, #e0f2fe 0%, #fce7f3 100%)',
+                border: '1px solid #bae6fd',
+                overflow: 'hidden',
+              }}
+            >
+              <Mini3DViewer modelPath="./models/cute-flask.glb" size={44} camY={1.6} lookY={1.05} camZ={3.5} />
             </div>
             <div>
               <h1 className="brand-title">我的實驗室工具箱</h1>

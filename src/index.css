@@ -1,30 +1,30 @@
 :root {
-  --bg-page: #f4f7fa;
+  --bg-page: #f5f9fc;
   --bg-card: #ffffff;
-  --bg-subtle: #f8fafc;
-  --bg-accent-soft: #eff6ff;
-  --bg-success-soft: #ecfdf5;
-  --bg-warn-soft: #fffbeb;
-  --bg-error-soft: #fef2f2;
+  --bg-subtle: #f8fbff;
+  --bg-accent-soft: #e0f2fe;
+  --bg-success-soft: #d1fae5;
+  --bg-warn-soft: #fef3c7;
+  --bg-error-soft: #ffe4e6;
 
-  --text-primary: #0f172a;
+  --text-primary: #1e293b;
   --text-secondary: #475569;
   --text-muted: #64748b;
 
-  --border-color: #e2e8f0;
+  --border-color: #e2ecf5;
   --border-strong: #cbd5e1;
 
-  --primary: #0284c7;
-  --primary-hover: #0369a1;
-  --success: #059669;
-  --warn: #d97706;
-  --error: #dc2626;
+  --primary: #0ea5e9;
+  --primary-hover: #0284c7;
+  --success: #10b981;
+  --warn: #f59e0b;
+  --error: #f43f5e;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 2px 8px rgba(14, 165, 233, 0.06);
+  --shadow-md: 0 8px 24px rgba(14, 165, 233, 0.12);
 }
 
 *,
@@ -37,7 +37,11 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC",
     "PingFang TC", "Microsoft JhengHei", sans-serif;
-  background-color: var(--bg-page);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(224, 242, 254, 0.7) 0%, transparent 38%),
+    radial-gradient(circle at 92% 85%, rgba(252, 231, 243, 0.55) 0%, transparent 40%),
+    var(--bg-page);
+  background-attachment: fixed;
   color: var(--text-primary);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -204,6 +208,40 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  background: linear-gradient(135deg, #ffffff 0%, #eff8ff 65%, #fdf2f8 100%);
+  border: 1px solid #bae6fd;
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-pill {
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.filter-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }
 
 .hero h2 {
