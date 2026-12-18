@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
-import { FlaskConical, Home, ShieldCheck } from 'lucide-react';
+import { FlaskConical, Home, LogOut, Shield, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
 import type { LabToolDefinition } from '../types/tool';
 
 interface LayoutProps {
   tools: LabToolDefinition[];
   activeToolId: string | null;
+  isAdminPage?: boolean;
   onNavigateHome: () => void;
+  onNavigateAdmin: () => void;
   onSelectTool: (toolId: string) => void;
   children: ReactNode;
 }
@@ -13,10 +16,14 @@ interface LayoutProps {
 export function Layout({
   tools,
   activeToolId,
+  isAdminPage = false,
   onNavigateHome,
+  onNavigateAdmin,
   onSelectTool,
   children,
 }: LayoutProps) {
+  const { user, logout } = useAuth();
+
   return (
     <>
       <header className="app-header">
@@ -42,13 +49,13 @@ export function Layout({
           <div className="header-actions">
             <span
               className="privacy-badge"
-              title="所有數據皆在瀏覽器本機處理，絕不上傳伺服器"
+              title="所有實驗數據皆在瀏覽器本機計算，絕不上傳伺服器"
             >
               <ShieldCheck size={15} />
-              純本機運算・資料不上傳
+              數據純本機運算
             </span>
 
-            {activeToolId && (
+            {(activeToolId || isAdminPage) && (
               <button
                 type="button"
                 className="btn"
@@ -78,6 +85,34 @@ export function Layout({
                 </option>
               ))}
             </select>
+
+            {user?.role === 'admin' && (
+              <button
+                type="button"
+                className={`btn ${isAdminPage ? 'btn-primary' : ''}`}
+                onClick={onNavigateAdmin}
+              >
+                <Shield size={15} />
+                會員管理
+              </button>
+            )}
+
+            {user && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                  {user.displayName}
+                </span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void logout()}
+                  title="登出"
+                >
+                  <LogOut size={15} />
+                  登出
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -86,7 +121,7 @@ export function Layout({
 
       <footer className="app-footer">
         <div className="container">
-          我的實驗室工具箱 · 所有計算於本機瀏覽器執行，重整網頁即自動清空數據以確保實驗安全
+          我的實驗室工具箱 · 所有實驗計算於本機瀏覽器執行，重整網頁即自動清空數據以確保實驗安全
         </div>
       </footer>
     </>

@@ -1,40 +1,80 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
+import { useAuth } from './auth/AuthContext';
+import { AdminUsersPage } from './components/AdminUsersPage';
 import { Layout } from './components/Layout';
+import { LoginPage } from './components/LoginPage';
 import { findToolById, LAB_TOOLS } from './tools/registry';
 
-function parseToolIdFromHash(): string | null {
+type RouteState =
+  | { type: 'home' }
+  | { type: 'admin' }
+  | { type: 'tool'; toolId: string };
+
+function parseRouteFromHash(): RouteState {
   const hash = window.location.hash;
+  if (hash === '#/admin') {
+    return { type: 'admin' };
+  }
   const match = hash.match(/^#\/tool\/([^/?#]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
+  if (match) {
+    return { type: 'tool', toolId: decodeURIComponent(match[1]) };
+  }
+  return { type: 'home' };
 }
 
 export function App() {
-  const [activeToolId, setActiveToolId] = useState<string | null>(
-    parseToolIdFromHash
-  );
+  const { user, loading } = useAuth();
+  const [route, setRoute] = useState<RouteState>(parseRouteFromHash);
   const [query, setQuery] = useState('');
 
   useEffect(() => {
     const onHashChange = () => {
-      setActiveToolId(parseToolIdFromHash());
+      setRoute(parseRouteFromHash());
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  if (loading) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          color: 'var(--text-muted)',
+        }}
+      >
+        驗證登入狀態中…
+      </div>
+    );
+  }
+
+  // 全站皆須登入才能使用
+  if (!user) {
+    return <LoginPage />;
+  }
+
   const navigateHome = () => {
     window.location.hash = '';
-    setActiveToolId(null);
+    setRoute({ type: 'home' });
+  };
+
+  const navigateAdmin = () => {
+    window.location.hash = '#/admin';
+    setRoute({ type: 'admin' });
   };
 
   const selectTool = (toolId: string) => {
     window.location.hash = `#/tool/${encodeURIComponent(toolId)}`;
-    setActiveToolId(toolId);
+    setRoute({ type: 'tool', toolId });
   };
 
-  const activeTool = findToolById(activeToolId);
+  const activeTool =
+    route.type === 'tool' ? findToolById(route.toolId) : undefined;
   const ActiveComponent = activeTool?.component;
+  const isAdminPage = route.type === 'admin' && user.role === 'admin';
 
   const filteredTools = LAB_TOOLS.filter((tool) => {
     const q = query.trim().toLowerCase();
@@ -51,17 +91,21 @@ export function App() {
     <Layout
       tools={LAB_TOOLS}
       activeToolId={activeTool?.id ?? null}
+      isAdminPage={isAdminPage}
       onNavigateHome={navigateHome}
+      onNavigateAdmin={navigateAdmin}
       onSelectTool={selectTool}
     >
-      {ActiveComponent ? (
+      {isAdminPage ? (
+        <AdminUsersPage onBack={navigateHome} />
+      ) : ActiveComponent ? (
         <ActiveComponent />
       ) : (
         <section>
           <div className="hero">
             <h2>實驗室常用工具總覽</h2>
             <p>
-              免登入、打開即用。所有數據與 Excel / CSV 檔案皆只在您自己的瀏覽器中計算，絕不上傳伺服器。
+              歡迎回來，{user.displayName}！所有數據與 Excel / CSV 檔案皆只在您自己的瀏覽器中計算，絕不上傳伺服器。
             </p>
             <div className="search-bar">
               <Search size={17} color="var(--text-muted)" />
