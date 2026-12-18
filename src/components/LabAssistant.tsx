@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Bot, MessageCircle, Send, X } from 'lucide-react';
+import { ArrowRight, Send, X } from 'lucide-react';
 import { searchAssistant } from '../tools/assistant/knowledge';
 import { findToolById } from '../tools/registry';
+import { Assistant3DAvatar } from './Assistant3DAvatar';
 
 interface ChatMessage {
   id: string;
@@ -89,13 +90,25 @@ export function LabAssistant({ activeToolId, onSelectTool }: LabAssistantProps) 
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Bot size={19} />
+              <div
+                style={{
+                  background: 'rgba(255,255,255,0.2)',
+                  borderRadius: '999px',
+                  width: '44px',
+                  height: '44px',
+                  display: 'grid',
+                  placeItems: 'center',
+                  overflow: 'hidden',
+                }}
+              >
+                <Assistant3DAvatar size={44} />
+              </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.95rem', lineHeight: 1.2 }}>
                   實驗室小助手
                 </div>
                 <div style={{ fontSize: '0.74rem', opacity: 0.9 }}>
-                  {activeTool ? `目前頁面：${activeTool.name}` : '離線知識庫 · 資料不上傳'}
+                  {activeTool ? `目前頁面：${activeTool.name}` : '3D 小幫手 · 離線知識庫'}
                 </div>
               </div>
             </div>
@@ -212,11 +225,24 @@ export function LabAssistant({ activeToolId, onSelectTool }: LabAssistantProps) 
           onClick={() => setOpen(true)}
           style={{
             borderRadius: '999px',
-            padding: '0.65rem 1rem',
-            boxShadow: '0 6px 20px rgba(2, 132, 199, 0.35)',
+            padding: '0.3rem 1rem 0.3rem 0.45rem',
+            boxShadow: '0 8px 24px rgba(2, 132, 199, 0.38)',
+            gap: '0.35rem',
           }}
         >
-          <MessageCircle size={18} />
+          <div
+            style={{
+              background: 'rgba(255,255,255,0.22)',
+              borderRadius: '999px',
+              width: '44px',
+              height: '44px',
+              display: 'grid',
+              placeItems: 'center',
+              overflow: 'hidden',
+            }}
+          >
+            <Assistant3DAvatar size={44} />
+          </div>
           實驗室小助手
         </button>
       )}
