@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { FlaskConical, Home, LogOut, Shield, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import type { LabToolDefinition } from '../types/tool';
+import { LabAssistant } from './LabAssistant';
 
 interface LayoutProps {
   tools: LabToolDefinition[];
@@ -124,6 +125,8 @@ export function Layout({
           我的實驗室工具箱 · 所有實驗計算於本機瀏覽器執行，重整網頁即自動清空數據以確保實驗安全
         </div>
       </footer>
+
+      <LabAssistant activeToolId={activeToolId} onSelectTool={onSelectTool} />
     </>
   );
 }
